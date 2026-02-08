@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+================================================================
+Sample MyBatis Mapper XML
+================================================================
+복잡한 동적 쿼리, 페이징 등 MyBatis 활용 예시
+
+DB별 페이징:
+  - PostgreSQL: LIMIT #{limit} OFFSET #{offset}
+  - Oracle: FETCH FIRST 사용 (12c 이상)
+  - MySQL: LIMIT #{offset}, #{limit}
+
+@author Framework Team
+@since 1.0.0
+================================================================
+-->
+<mapper namespace="com.framework.springbase.domain.sample.mapper.SampleMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="SampleResultMap" type="com.framework.springbase.domain.sample.dto.SampleResponseDto">
+        <id property="id" column="sample_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="author" column="author"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 공통 WHERE 조건 (동적 SQL) -->
+    <sql id="searchCondition">
+        <where>
+            is_deleted = false
+            <if test="search != null">
+                <if test="search.keyword != null and search.keyword != ''">
+                    AND (
+                        LOWER(title) LIKE LOWER(CONCAT('%', #{search.keyword}, '%'))
+                        OR LOWER(content) LIKE LOWER(CONCAT('%', #{search.keyword}, '%'))
+                    )
+                </if>
+                <if test="search.author != null and search.author != ''">
+                    AND author = #{search.author}
+                </if>
+                <if test="search.status != null">
+                    AND status = #{search.status.code}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <!-- 목록 조회 (페이징) - PostgreSQL -->
+    <select id="findAll" resultMap="SampleResultMap">
+        SELECT
+            sample_id,
+            title,
+            content,
+            author,
+            view_count,
+            status,
+            created_at,
+            updated_at
+        FROM samples
+        <include refid="searchCondition"/>
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 전체 개수 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM samples
+        <include refid="searchCondition"/>
+    </select>
+
+    <!-- ID로 조회 -->
+    <select id="findById" resultMap="SampleResultMap">
+        SELECT
+            sample_id,
+            title,
+            content,
+            author,
+            view_count,
+            status,
+            created_at,
+            updated_at
+        FROM samples
+        WHERE sample_id = #{id}
+          AND is_deleted = false
+    </select>
+
+    <!-- 상태별 통계 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT
+            status,
+            COUNT(*) as count
+        FROM samples
+        WHERE is_deleted = false
+        GROUP BY status
+        ORDER BY count DESC
+    </select>
+
+    <!-- 조회수 TOP N -->
+    <select id="findTopByViewCount" resultMap="SampleResultMap">
+        SELECT
+            sample_id,
+            title,
+            content,
+            author,
+            view_count,
+            status,
+            created_at,
+            updated_at
+        FROM samples
+        WHERE is_deleted = false
+        ORDER BY view_count DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>
