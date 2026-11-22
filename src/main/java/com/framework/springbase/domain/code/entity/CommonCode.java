@@ -14,7 +14,7 @@ import lombok.*;
  * - USER_STATUS: ACTIVE(활성), INACTIVE(비활성), PENDING(대기)
  * - ORDER_STATUS: ORDERED(주문), PAID(결제), SHIPPED(배송)
  * 
- * @author Framework Team
+ * @author 김남형
  * @since 1.0.0
  * ================================================================
  */

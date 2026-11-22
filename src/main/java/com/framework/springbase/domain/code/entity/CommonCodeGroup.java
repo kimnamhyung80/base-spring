@@ -15,7 +15,7 @@ import lombok.*;
  * - ORDER_STATUS: 주문 상태
  * - PAYMENT_METHOD: 결제 방법
  * 
- * @author Framework Team
+ * @author 김남형
  * @since 1.0.0
  * ================================================================
  */

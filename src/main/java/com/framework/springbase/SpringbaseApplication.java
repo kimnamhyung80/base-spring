@@ -17,8 +17,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * - Redis 캐싱
  * - PostgreSQL / Oracle / MySQL
  * 
- * @author Framework Team
- * @since 1.0.0
+ * @author 김남혈
+ * @since 1.0.1
  * ================================================================
  */
 @SpringBootApplication
